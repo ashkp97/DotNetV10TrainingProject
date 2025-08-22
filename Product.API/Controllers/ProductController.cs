@@ -18,7 +18,15 @@ public class ProductsController : ControllerBase
     [Authorize]
     public async Task<IActionResult> Search([FromQuery] ProductSearchrequestDto dto)
     {
-        Tuple<int,List<ProductSearchResponseDto>> result = await _service.GetProducts(dto);
-        return Ok(new {  TotalCount = result.Item1, Items = result.Item2});
+        Tuple<int, List<ProductSearchResponseDto>> result = await _service.GetProducts(dto);
+        return Ok(new { TotalCount = result.Item1, Items = result.Item2 });
     }
+
+    [HttpDelete("{id}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> SoftDeleteProduct(int id)
+    {
+        var res = await _service.SoftDeleteProduct(id);
+        return Ok(new { Status = "Deleted Successfully", Item =res });
+    }                       
 }

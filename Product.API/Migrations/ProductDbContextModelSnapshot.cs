@@ -164,7 +164,14 @@ namespace Product.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CategoryId");
+                    b.HasIndex("CategoryId")
+                        .HasDatabaseName("IX_Products_CategoryId");
+
+                    b.HasIndex("Title")
+                        .HasDatabaseName("IX_Products_Title");
+
+                    b.HasIndex("IsActive", "CreatedAtUtc")
+                        .HasDatabaseName("IX_Products_IsActive_CreatedAtUtc");
 
                     b.ToTable("Products");
 

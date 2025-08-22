@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
@@ -15,7 +16,24 @@ public class AuthController : ControllerBase
         _authService = authService;
     }
 
-    [HttpGet()]
+    [HttpGet]
+    [Authorize]
+    public IActionResult GetMe()
+    {
+        var username = User.Identity?.Name ?? User.Claims.FirstOrDefault(c => c.Type == "sub")?.Value;
+        var roles = User.Claims
+            .Where(c => c.Type == "role" || c.Type == "roles")
+            .Select(c => c.Value)
+            .ToList();
+
+        return Ok(new
+        {
+            Username = username,
+            Roles = roles
+        });
+    }
+
+    [HttpGet("static-hash")]
     public IActionResult GetStaticHashForSeedValue()
     {
         var adminCreds = PasswordHelper.HashPassword("adminpassword");

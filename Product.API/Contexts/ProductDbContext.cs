@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using ShopSearch.Models;
 
@@ -14,6 +15,20 @@ public class ProductDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        //indexes
+        modelBuilder.Entity<ProductA>()
+        .HasIndex(p => p.Title)
+        .HasDatabaseName("IX_Products_Title");
+
+        modelBuilder.Entity<ProductA>()
+        .HasIndex(p => p.CategoryId)
+        .HasDatabaseName("IX_Products_CategoryId");
+
+        modelBuilder.Entity<ProductA>()
+        .HasIndex(p => new { p.IsActive, p.CreatedAtUtc })
+        .HasDatabaseName("IX_Products_IsActive_CreatedAtUtc");
+
+        
         // Composite key for AppUserRole
         modelBuilder.Entity<AppUserRole>()
             .HasKey(ur => new { ur.AppUserId, ur.RoleId });

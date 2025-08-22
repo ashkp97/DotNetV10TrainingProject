@@ -55,4 +55,22 @@ public class ProductService : IProductService
             CreatedAtUtc = p.CreatedAtUtc
         }).ToList());
     }
+
+    public async Task<ProductSearchResponseDto> SoftDeleteProduct(int id)
+    {
+        var product = await _repo.GetByKey(id);
+        if (product == null)
+            throw new Exception("ProductNotFound");
+        product.IsActive = false;
+        var res = await _repo.Update(id, product);
+        return new ProductSearchResponseDto
+        {
+            Id = res.Id,
+            Sku = res.Sku,
+            Title = res.Title,
+            Description = res.Description,
+            Price = res.Price,
+            CreatedAtUtc = res.CreatedAtUtc
+        };
+    }
 }
